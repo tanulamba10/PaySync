@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+.env
+
+# Private: personal notes, progress and AI coaching setup
+HANDOFF.md
+PROGRESS.md
+CLAUDE.local.md
+.claude/

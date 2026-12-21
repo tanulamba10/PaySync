@@ -1,0 +1,28 @@
+{
+  "name": "paysync",
+  "version": "1.0.0",
+  "description": "Payment recovery and reconciliation engine",
+  "main": "src/db.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tanulamba10/PaySync.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/tanulamba10/PaySync/issues"
+  },
+  "homepage": "https://github.com/tanulamba10/PaySync#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
