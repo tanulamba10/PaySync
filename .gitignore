@@ -5,5 +5,7 @@ node_modules/
 # Private: personal notes, progress and AI coaching setup
 HANDOFF.md
 PROGRESS.md
+PARKING.md
 CLAUDE.local.md
 .claude/
+dist/
