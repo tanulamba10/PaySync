@@ -14,7 +14,7 @@ Node.js with TypeScript (strict), Express, PostgreSQL. Provider access only thro
 - Every create-payment request requires an `Idempotency-Key`.
 - Verify webhook signatures before trusting an event. Store raw events first, deduplicated by provider event ID.
 - Automate reading and deciding; gate moving money (refunds, retries and write-offs need approval).
-- Every failure scenario in the PRD (S1-S14) needs a test.
+- Every failure scenario in the PRD (S1-S15) needs a test.
 - Docs use provider-neutral wording (PSP, settlement).
 
 ## How features are built

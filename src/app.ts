@@ -1,4 +1,7 @@
 import express, { type Express } from 'express';
+import type { Pool } from 'pg';
+import { paymentsRouter } from './payments';
+import type { PaymentProvider } from './provider';
 
 const page = `<!doctype html>
 <html lang="en">
@@ -16,8 +19,14 @@ const page = `<!doctype html>
 </html>`;
 
 // The DB check is passed in, so tests can run without a real database.
-export function createApp(checkDb: () => Promise<void>): Express {
+export function createApp(
+  checkDb: () => Promise<void>,
+  payments?: { db: Pool; provider: PaymentProvider },
+): Express {
   const app = express();
+  app.use(express.json());
+
+  if (payments) app.use('/payments', paymentsRouter(payments.db, payments.provider));
 
   app.get('/', (_req, res) => {
     res.type('html').send(page);

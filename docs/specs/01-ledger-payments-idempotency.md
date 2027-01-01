@@ -1,14 +1,15 @@
 # Spec 1: Ledger, state machine, create payment
 
-**Status:** Draft · **Covers:** S1, S2, FR-1, 2, 3, 5, 7, 8, 9
+**Status:** Approved 2026-12-31 · **Covers:** S1, S2, S15, FR-1, 2, 3, 5, 7, 8, 9
 
 ## 1. Request flow
 
 ```
-POST /payments  (Idempotency-Key, { amount, currency })
+POST /payments  (Idempotency-Key, { order_id, amount, currency })
   1. validate with zod            amount = whole paise > 0, currency = INR, else 400
   2. claim the key                seen before? see section 4
   3. TX: insert payment `created` + audit row
+     order already has a live or succeeded payment -> 409, PSP not called
   4. call PSP create order        outside any DB transaction
   5. TX: save provider order id, save the response under the key
   -> 201
@@ -28,7 +29,7 @@ The PSP is behind an adapter interface. This spec uses a small fake. The HTTP si
 | `accounts` | name (unique), type | Seeded once |
 | `journal_entries` | event_id **text**, unique | Same event can't post twice |
 | `ledger_entries` | journal_entry_id, account_id, side, amount | No update or delete (DB trigger) |
-| `payments` | amount, currency, state, provider_order_id | State limited by CHECK |
+| `payments` | order_id, amount, currency, state, provider_order_id | State limited by CHECK. One non-`failed` payment per `order_id` (partial unique index, S15) |
 | `idempotency_keys` | key, request_hash, response | Key is the primary key |
 | `audit_log` | who, what, when, before, after | Same TX as the change |
 
@@ -72,6 +73,6 @@ One function changes state. It locks the row (`SELECT ... FOR UPDATE`), rejects 
 | A. Schema, applied at app start | Tables exist locally and on the hosted database |
 | B. Ledger | Unbalanced and duplicate entries are rejected, in tests |
 | C. State machine | Every allowed and blocked move is tested |
-| D. Create + get payment, idempotency | S1 and S2 pass, live link accepts a payment |
+| D. Create + get payment, idempotency | S1, S2 and S15 pass, live link accepts a payment |
 
 Tests use the local Docker Postgres. The local database is reset once, because `event_id` changes type.

@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Status** | **v1.2 — Locked** (2026-12-29). Scope changes need a new version + changelog entry. |
+| **Status** | **v1.3 — Locked** (2026-12-31). Scope changes need a new version + changelog entry. |
 | **Owner** | Tanu Lamba |
-| **Last updated** | 2026-12-29 |
-| **Build window** | Dec 29, 2026 – Jan 3, 2027 |
+| **Last updated** | 2026-12-31 |
+| **Build window** | Dec 29, 2026 – Jan 4, 2027 |
 
 This document says **what** PaySync does and **why**. The architecture/design doc (next step) will say **how**.
 
@@ -82,6 +82,7 @@ Each scenario needs: an **automated test**, a **simulator trigger**, and a **row
 | S12 | Currency is not INR, or differs between records | Exception `CURRENCY_MISMATCH`. |
 | S13 | Someone tries to approve their own refund/retry | Rejected (maker ≠ checker). |
 | S14 | Invalid webhook signature | Rejected with 4xx. Nothing stored as trusted. |
+| S15 | A second payment is created for the same order with a **different** idempotency key (two tabs or devices) | Rejected while a payment for that order is live or succeeded. Provider not called. Allowed again after `failed`. |
 
 ## 6. Functional requirements
 
@@ -94,7 +95,7 @@ IDs are never renumbered. Removed requirements are listed in Section 12.
 ### 6.1 Payments
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-1 | `POST /payments` creates a payment (backed by a provider order). The amount is an integer in minor units (paise), with a currency code. Requires an `Idempotency-Key` header. | P0 |
+| FR-1 | `POST /payments` creates a payment (backed by a provider order). The amount is an integer in minor units (paise), with a currency code and the merchant's order ID. An order has at most one payment that is not `failed` (S15). Requires an `Idempotency-Key` header. | P0 |
 | FR-2 | Repeating a request with the same key and same body returns the stored original response. Same key with a different body is rejected. (S1, S2) | P0 |
 | FR-3 | Payments follow a strict state machine: `created → processing → succeeded / failed`, with `created → unknown` when the create call times out and `unknown → created / failed` once checked. Invalid transitions are rejected and logged. (Exact states are mapped to Razorpay's `authorized` / `captured` in the architecture doc.) | P0 |
 | FR-4 | PaySync talks to providers only through an **adapter**: the simulator first, Razorpay test mode as an optional second. A timeout produces `unknown`. (S3) | P0 |
@@ -163,9 +164,9 @@ IDs are never renumbered. Removed requirements are listed in Section 12.
 
 ## 8. Success criteria (definition of done for v1)
 
-**v1 = all P0 requirements, by Jan 3, 2027.** P1 items are v1.1, built afterwards in the ranked order.
+**v1 = all P0 requirements, by Jan 4, 2027.** P1 items are v1.1, built afterwards in the ranked order.
 
-1. All P0 requirements are implemented and the tests for S1–S12 and S14 pass. (S13 comes with FR-25 in v1.1.)
+1. All P0 requirements are implemented and the tests for S1–S12, S14 and S15 pass. (S13 comes with FR-25 in v1.1.)
 2. A reviewer can open a public link and run the failure scenarios in under 5 minutes. The same system starts locally with one command.
 3. Ledger invariant holds: the sum of all entries is 0 after every test.
 4. README + failure-modes table + at least 3 ADRs are written.
@@ -177,11 +178,11 @@ IDs are never renumbered. Removed requirements are listed in Section 12.
 | Day | Contents |
 |---|---|
 | Dec 29 | Project setup, hosting accounts, empty app live |
-| Dec 30 | Ledger, state machine, create payment, idempotency |
-| Dec 31 | Simulator, adapter, webhooks, audit log |
-| Jan 1 | Recovery job, settlement import, matching |
-| Jan 2 | Fee/GST, exceptions, remaining scenario tests. Decide on Razorpay |
-| Jan 3 | Demo page finished, `docker compose up`, CI, README, final check |
+| Dec 31 | Ledger, state machine, create payment, idempotency |
+| Jan 1 | Simulator, adapter, webhooks, audit log |
+| Jan 2 | Recovery job, settlement import, matching |
+| Jan 3 | Fee/GST, exceptions, remaining scenario tests. Decide on Razorpay |
+| Jan 4 | Demo page finished, `docker compose up`, CI, README, final check |
 | **v1.1** | P1 items in ranked order |
 
 ## 10. Risks
@@ -214,6 +215,7 @@ IDs are never renumbered. Removed requirements are listed in Section 12.
 
 | Version | Date | Change |
 |---|---|---|
+| v1.3 | 2026-12-31 | One live or succeeded payment per order: FR-1 takes an order ID, new scenario S15. v1 ships Jan 4 (one missed day moved the plan). |
 | v1.2 | 2026-12-29 | v1 ships Jan 3, 2027. Live demo on free hosting and a demo page (FR-30) added to scope. Razorpay (FR-29) is now optional. FR-3 corrected to match the architecture (`unknown → created / failed`). Day-wise plan replaces milestones M1–M4. |
 | v1.1 | 2026-11-11 | Schedule reset after the Nov 11 deadline passed. v1 ships Dec 23 (was Nov 11). Milestones M1–M4 re-dated. Razorpay reduced to an optional small slice. P1/v1.1 moves to after Dec 23. Scope of P0 unchanged. |
 | v1.0 | 2026-10-12 | Locked. Provider = Razorpay test mode + simulator (INR only). v1 = P0, P1 → v1.1. P2 removed. Local one-command run instead of hosting. |
