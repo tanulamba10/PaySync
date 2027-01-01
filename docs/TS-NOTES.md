@@ -70,13 +70,18 @@ This is called a **union**. `PaymentState` in `paymentState.ts` is the same thin
 type Paise = bigint & { readonly __brand: 'Paise' };
 ```
 
-Read it as: "a bigint with a sticker that says Paise". The sticker exists only for the checker.
+Read it as: "a bigint that `paise()` has checked". While running it is still a plain bigint.
 
-The only way to get the sticker is the `paise()` function, and it checks the value first:
+| | Type `Paise` | Function `paise()` |
+|---|---|---|
+| Checked by | TypeScript (`tsc`), before the code runs | our code, while it runs |
+| Looks at | the label | the actual value |
 
 ```ts
-const x: Paise = 500n;        // error: no sticker
-const y: Paise = paise(500n); // fine
+const x: Paise = 500n;                     // error: never checked
+const y: Paise = paise(500n);              // fine
+const sum = paise(100n) + paise(200n);     // plain bigint: maths drops the label
+const total = paise(sum);                  // Paise again
 ```
 
 ## 5. Two symbols you will see
